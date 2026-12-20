@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Барресіз аккордтар</title>
+<meta name="claude:search" content="Әннің MP3 файлын жүктесең, браузердің өзі тональдықты, темпті және аккордтарды анықтап, капо арқылы барресіз гитара формаларын ұсынатын құрал. Аккордты басқанда гитарада қалай ұстау керегі диаграммамен шығады, баламаларының біреуін таңдап, бүкіл әнде ауыстыруға болады. Ойнап тұрғанда аккордтың аяқталуын жолақ пен жыпылықтайтын нүктелер көрсетеді, ал тым қысқа аккордтарды жасыруға болады. Әннің мәтінін қойып, жолдарды тыңдап отырып белгілесең, аккордтар сөздердің үстінде тұрады. Жылы, ағаш түсті, жайлы дизайн, жарық және қараңғы тақырып, қазақша және ағылшынша интерфейс; chord finder, гитара аккордтары.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8eedf,#1d1410);--card:light-dark(#fffaf2,#2a1e17);--ink:light-dark(#3b2619,#f4e4d0);--soft:light-dark(#8a6a52,#bfa088);--wood:light-dark(#7a4a2a,#5a3520);--wood2:light-dark(#a0663a,#7d4a2b);--acc:light-dark(#e2643f,#ff8a62);--line:light-dark(#ead8c0,#3e2c21);--hi:light-dark(#ffe3c9,#4a2f20)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Comfortaa,Nunito,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(22px,3vw,30px);margin-bottom:14px}
+button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 18px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:700}
+button.go{background:var(--acc);color:#fff;box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:linear-gradient(160deg,var(--wood2),var(--wood));color:#fff6ea}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+header h1{font-size:clamp(32px,5vw,50px)}
+.tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-bottom:12px}
+.tg{display:flex;background:#00000026;border-radius:14px;padding:3px}
+.tg button{background:transparent;color:#fff6ea;box-shadow:none;min-height:40px;padding:0 14px;border-radius:11px;font-weight:700}
+.tg button[aria-pressed=true]{background:#fff6ea;color:#5a3520}
+header p{font-size:17px;max-width:34em;color:#ffe9d2}
+#drop{margin-top:22px;border:2.5px dashed #ffd9b5;border-radius:24px;padding:22px;display:grid;gap:10px;justify-items:start;background:#ffffff14;transition:background .2s}
+#drop.over{background:#ffffff33}
+#drop label{background:#fff6ea;color:#5a3520;border-radius:14px;padding:12px 20px;font-weight:800;cursor:pointer}
+#drop input{position:absolute;opacity:0;width:1px;height:1px}
+#drop label:focus-within{outline:3px solid #fff;outline-offset:2px}
+#bar{height:10px;border-radius:9px;background:#ffffff30;width:100%;overflow:hidden;display:none}
+#bar i{display:block;height:100%;width:0;background:#ffd9b5;transition:width .2s}
+#msg{font-weight:700;color:#fff6ea;margin:0}
+.guitar{width:100%;max-height:400px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.guitar{max-height:220px}}
+</style>
+<header class="band">
+  <div class="wrap tools">
+    <div class="tg" role="group" data-ta="langL" aria-label="Тіл"><button type="button" data-lang="kk">Қазақша</button><button type="button" data-lang="en">English</button></div>
+    <div class="tg" role="group" data-ta="themeL" aria-label="Тақырып"><button type="button" data-theme-set="light" data-t="light">Жарық</button><button type="button" data-theme-set="dark" data-t="dark">Қараңғы</button></div>
+  </div>
+  <div class="wrap hero">
+    <div>
+      <h1 data-t="title">Барресіз аккордтар</h1>
+      <p data-t="lead">Әннің MP3 файлын таста. Тональдығын, аккордтарын тауып, капомен барресіз ойналатын формаларды ұсынамын. Файл ешқайда жіберілмейді: бәрі осы браузердің ішінде есептеледі.</p>
+      <div id="drop">
+        <label><span data-t="pick">Файл таңдау</span><input id="file" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg"></label>
+        <span data-t="dropHint">немесе файлды осында сүйреп әкел</span>
+        <div id="bar"><i></i></div>
+        <p id="msg" aria-live="polite"></p>
+      </div>
+    </div>
+    <svg class="guitar" viewBox="0 0 400 400" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2b46d"/><stop offset="1" stop-color="#c97b3c"/></linearGradient>
+        <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd89a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd89a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="210" cy="230" r="170" fill="url(#glow)"/>
+      <ellipse cx="200" cy="372" rx="150" ry="14" fill="#00000030"/>
+      <g transform="rotate(-28 200 220)">
+        <rect x="186" y="10" width="30" height="190" rx="4" fill="#4a2a17"/>
+        <rect x="178" y="-26" width="46" height="46" rx="10" fill="#3b2012"/>
+        <g fill="#e9d3b0"><circle cx="172" cy="-14" r="6"/><circle cx="172" cy="8" r="6"/><circle cx="230" cy="-14" r="6"/><circle cx="230" cy="8" r="6"/></g>
+        <g stroke="#c9a77a" stroke-width="2"><line x1="186" y1="40" x2="216" y2="40"/><line x1="186" y1="72" x2="216" y2="72"/><line x1="186" y1="102" x2="216" y2="102"/><line x1="186" y1="130" x2="216" y2="130"/><line x1="186" y1="156" x2="216" y2="156"/></g>
+        <path d="M201 190c-52 0-80 28-80 62 0 22 14 34 14 50 0 14-26 26-26 62 0 44 44 74 92 74s92-30 92-74c0-36-26-48-26-62 0-16 14-28 14-50 0-34-28-62-80-62z" fill="url(#gb)"/>
+        <path d="M201 190c-52 0-80 28-80 62 0 22 14 34 14 50 0 14-26 26-26 62 0 44 44 74 92 74" fill="none" stroke="#fff3" stroke-width="5"/>
+        <circle cx="201" cy="290" r="30" fill="#3b2012"/>
+        <circle cx="201" cy="290" r="36" fill="none" stroke="#7a4a2a" stroke-width="4"/>
+        <rect x="171" y="372" width="60" height="12" rx="4" fill="#3b2012"/>
+        <g stroke="#f8efe0" stroke-width="1.2"><line x1="191" y1="-10" x2="191" y2="378"/><line x1="195" y1="-10" x2="195" y2="378"/><line x1="199" y1="-10" x2="199" y2="378"/><line x1="203" y1="-10" x2="203" y2="378"/><line x1="207" y1="-10" x2="207" y2="378"/><line x1="211" y1="-10" x2="211" y2="378"/></g>
+      </g>
+      <g fill="#fff6ea" font-family="Comfortaa,sans-serif" font-weight="700">
+        <text x="300" y="70" font-size="30">G</text><text x="335" y="120" font-size="22" opacity=".8">C</text><text x="40" y="110" font-size="26" opacity=".85">Em</text><text x="60" y="190" font-size="20" opacity=".7">D</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.sum{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;margin-bottom:22px}
+.sum b{display:block;font:700 clamp(26px,3.6vw,38px)/1.05 Comfortaa,sans-serif}
+.sum span{font-size:14px;color:var(--soft)}
+#capo,#minb{min-height:44px;border-radius:14px;padding:0 12px;background:var(--card);border:1.5px solid var(--line);font-size:16px;font-weight:700}
+#sample{background:var(--hi);border-radius:14px;padding:10px 14px;margin-bottom:18px;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.chip{background:var(--card);border-radius:20px;padding:14px;text-align:center;box-shadow:0 2px 0 var(--line);cursor:pointer;border:0;min-height:auto;display:block;width:100%}
+.chip:hover{background:var(--hi)}
+.chip h3{font-size:24px}
+.chip p{margin:2px 0 0;font-size:13px;color:var(--soft);font-weight:600}
+.chip svg{width:100%;max-width:120px;height:auto;margin:6px auto 0;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:9px;padding:1px 8px;margin-top:6px}
+.t-open{background:light-dark(#e3f0d9,#2f3d25);color:light-dark(#3f6b26,#b7dc9b)}
+.t-sub{background:light-dark(#fde9c8,#4a3a1c);color:light-dark(#8a5a10,#f3cf8a)}
+.t-barre{background:light-dark(#fbd9d0,#4d2620);color:light-dark(#a33a22,#ffb39e)}
+</style>
+<main>
+<section class="band">
+  <div class="wrap">
+    <div id="sample" data-t="sample">Мысал ретінде «Құшақтап ал» (ARO) әнінен табылған аккордтар көрсетілген. Өз әніңді жоғарыдан жүкте.</div>
+    <div class="sum">
+      <div><span data-t="song">Ән</span><b id="sTitle">—</b></div>
+      <div><span data-t="key">Тональдық</span><b id="sKey">—</b></div>
+      <div><span data-t="tempo">Темп</span><b id="sTempo">—</b></div>
+      <div><span data-t="capo">Капо</span><br><select id="capo" data-ta="capo" aria-label="Капо"></select></div>
+      <div><span data-t="short">Қысқа аккордтар</span><br><select id="minb" data-ta="short" aria-label="Қысқа аккордтар">
+        <option value="0">Бәрін көрсету</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option>
+      </select></div>
+    </div>
+    <h2 data-t="chordsH">Әндегі аккордтар</h2>
+    <p class="small" style="margin-top:-6px" data-t="chordsP">Аккордты бас: гитарада қалай ұстау керегі және баламалары шығады.</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</section>
+
+<style>
+#player{position:sticky;top:0;z-index:5;background:var(--wood);color:#fff6ea;display:none}
+#player .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;padding-block:10px}
+#player button{background:#fff6ea;color:#5a3520;box-shadow:none}
+#now{font:700 34px/1 Comfortaa,sans-serif;min-width:3ch}
+.nowbox{min-width:150px}
+#left{height:8px;border-radius:6px;background:#ffffff30;margin:6px 0 4px;overflow:hidden}
+#left i{display:block;height:100%;width:0;background:#ffd9b5}
+#dots{display:flex;gap:6px}
+#dots i{width:12px;height:12px;border-radius:50%;background:#ffffff30}
+#dots i.lit{background:#ffd9b5}
+#now.soon{animation:blink .45s ease-in-out infinite alternate;color:#ffd9b5}
+@keyframes blink{to{opacity:.35}}
+#next{font-size:15px;color:#ffd9b5}
+#seek{flex:1 1 220px;accent-color:#ffd9b5;height:30px}
+#time{font-variant-numeric:tabular-nums;font-size:15px}
+</style>
+<div id="player">
+  <div class="wrap">
+    <button id="play" type="button" data-t="play">▶ Ойнату</button>
+    <div class="nowbox"><div id="now">—</div><div id="left"><i></i></div><div id="dots"><i></i><i></i><i></i><i></i></div><div id="next"></div></div>
+    <input id="seek" type="range" min="0" max="1000" value="0" data-ta="time" aria-label="Уақыт">
+    <span id="time">0:00</span>
+  </div>
+</div>
+<audio id="audio" preload="auto"></audio>
+
+<style>
+.time{display:flex;flex-wrap:wrap;gap:6px}
+.seg{border-radius:12px;min-height:52px;padding:4px 8px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;font-weight:800;font-size:17px}
+.seg small{font-size:12px;font-weight:600;color:var(--soft)}
+.seg.on{background:linear-gradient(90deg,var(--acc) var(--p,0%),light-dark(#f19c80,#a8492f) var(--p,0%));color:#fff;box-shadow:none}
+.seg.on small{color:#fff}
+</style>
+<section class="band" style="background:light-dark(#f2e2cc,#241913)">
+  <div class="wrap">
+    <h2 data-t="flowH">Әннің барысы</h2>
+    <p class="small" style="margin-top:-6px" data-t="flowP">Әр блоктың ені оның ұзақтығына сай. Файл жүктелген болса, блокты басқанда ән сол жерден ойнайды.</p>
+    <div class="time" id="timeline"></div>
+  </div>
+</section>
+
+<style>
+.lyr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:860px){.lyr{grid-template-columns:1fr}}
+#lyrics{width:100%;min-height:260px;border-radius:18px;border:1.5px solid var(--line);background:var(--card);padding:14px;font-size:16px;line-height:1.6;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#sheet{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 2px 0 var(--line);min-height:260px}
+.ln{display:flex;flex-wrap:wrap;column-gap:.32em;margin-bottom:12px;padding:4px 8px;border-radius:12px;font-size:18px}
+.ln.on{background:var(--hi)}
+.ln.cur{box-shadow:inset 3px 0 0 var(--acc)}
+.w{display:inline-flex;flex-direction:column}
+.w b{font:700 16px/1.3 Comfortaa,sans-serif;color:var(--acc);min-height:1.3em;cursor:pointer;white-space:nowrap}
+.w b:empty{cursor:default}
+.ln .tm{font-size:12px;color:var(--soft);align-self:flex-end;margin-left:auto}
+#sheet .empty{color:var(--soft)}
+</style>
+<section class="band">
+  <div class="wrap">
+    <h2 data-t="lyrH">Мәтін және аккордтар</h2>
+    <div class="lyr">
+      <div>
+        <p class="small" style="margin-top:-6px" data-t="lyrP">Әннің мәтінін осында қой: бір жол — бір шумақ жолы. Содан кейін ән ойнап тұрғанда әр жол басталған сәтте «Жол басталды» батырмасын (немесе бос орын пернесін) бас. Аккордтар сөздердің үстіне өздері орналасады.</p>
+        <textarea id="lyrics" data-tp="lyrPh" placeholder="Мәтінді осында қой..."></textarea>
+        <div class="row">
+          <button id="syncStart" type="button" class="go" data-t="syncStart">Синхрондауды бастау</button>
+          <button id="tap" type="button" disabled data-t="tap">Жол басталды</button>
+          <button id="undo" type="button" disabled data-t="undo">Артқа</button>
+          <button id="spread" type="button" data-t="spread">Біркелкі бөлу</button>
+          <button id="copy" type="button" data-t="copy">Мәтінді көшіру</button>
+        </div>
+        <p class="small" id="syncMsg"></p>
+      </div>
+      <div id="sheet"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+#panel{position:fixed;inset:auto 0 0 0;z-index:20;background:var(--card);border-radius:26px 26px 0 0;box-shadow:0 -10px 40px #0004;max-height:82vh;overflow:auto;transform:translateY(105%);transition:transform .25s;padding:18px max(5vw,16px) 26px}
+#panel.open{transform:none;visibility:visible}
+#panel:not(.open){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+#panel .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
+#panel h3{font-size:30px}
+#pBody{max-width:1180px;margin:14px auto 0}
+.main{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.main svg{width:190px;height:auto}
+.main p{margin:4px 0;max-width:36em}
+.alts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:18px}
+.alt{background:var(--bg);border-radius:16px;padding:10px;text-align:center;min-height:auto;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:400;display:block;width:100%}
+.alt:hover{background:var(--hi)}
+.alt.sel{box-shadow:inset 0 0 0 3px var(--acc)}
+.t-chosen{background:light-dark(#dde7fb,#22304a);color:light-dark(#2b4f9a,#a9c4ff)}
+.alt svg{width:100%;max-width:110px;height:auto}
+.alt b{display:block;font-family:Comfortaa,sans-serif}
+#shade{position:fixed;inset:0;background:#0005;z-index:19;display:none}
+</style>
+<div id="shade"></div>
+<div id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="top"><h3 id="pTitle">G</h3><button id="pClose" type="button" data-t="close">Жабу</button></div>
+  <div id="pBody"></div>
+</div>
+
+<script type="text/plain" id="coreSrc">// Аккорд анықтау ядросы: браузерде де, Node-та да жұмыс істейді.
+const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang), half = len >> 1;
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < half; k++) {
+        const a = i + k, b = a + half;
+        const xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t;
+      }
+    }
+  }
+}
+
+function median(arr, tmp) {
+  for (let i = 0; i < arr.length; i++) tmp[i] = arr[i];
+  const a = tmp.subarray(0, arr.length);
+  a.sort();
+  return a[a.length >> 1];
+}
+
+function analyze(x, sr, progress = () => {}) {
+  const N = 4096, H = 512;
+  const nF = Math.max(1, Math.floor((x.length - N) / H) + 1);
+  const df = sr / N;
+  const k0 = Math.ceil(40 / df), k1 = Math.floor(2100 / df), K = k1 - k0 + 1;
+  const win = new Float32Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+
+  // 1. Спектрограмма
+  const S = new Float32Array(nF * K);
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let f = 0; f < nF; f++) {
+    const o = f * H;
+    for (let i = 0; i < N; i++) { re[i] = x[o + i] * win[i]; im[i] = 0; }
+    fft(re, im);
+    for (let k = 0; k < K; k++) {
+      const b = k + k0;
+      S[f * K + k] = Math.hypot(re[b], im[b]);
+    }
+    if (f % 200 === 0) progress(0.4 * f / nF, 'spec');
+  }
+
+  // 2. HPSS: уақыт бойынша медиана = гармония, жиілік бойынша = соққы
+  const Hm = new Float32Array(nF * K), Pm = new Float32Array(nF * K);
+  const L = 8, buf = new Float32Array(2 * L + 1), tmp = new Float32Array(2 * L + 1);
+  for (let f = 0; f < nF; f++) {
+    for (let k = 0; k < K; k++) {
+      let c = 0;
+      for (let d = -L; d <= L; d++) { const g = Math.min(nF - 1, Math.max(0, f + d)); buf[c++] = S[g * K + k]; }
+      Hm[f * K + k] = median(buf, tmp);
+      c = 0;
+      for (let d = -L; d <= L; d++) { const q = Math.min(K - 1, Math.max(0, k + d)); buf[c++] = S[f * K + q]; }
+      Pm[f * K + k] = median(buf, tmp);
+    }
+    if (f % 200 === 0) progress(0.4 + 0.3 * f / nF, 'hpss');
+  }
+
+  // 3. Хрома: әр жарты тонның энергиясы (CQT сияқты), ағартылған, гармоникалық бөліктен
+  const fbin = fr => fr / df - k0;
+  const P0 = 28, P1 = 96, NP = P1 - P0 + 1;
+  const lo = [], hi = [], ctr = [];
+  for (let p = P0; p <= P1; p++) {
+    const fc = 440 * 2 ** ((p - 69) / 12);
+    ctr.push(fbin(fc));
+    lo.push(Math.max(0, Math.ceil(fbin(fc * 2 ** (-0.5 / 12)))));
+    hi.push(Math.min(K - 1, Math.floor(fbin(fc * 2 ** (0.5 / 12)))));
+  }
+  const chroma = new Float32Array(nF * 12), bass = new Float32Array(nF * 12), onset = new Float32Array(nF);
+  const hv = new Float32Array(K), E = new Float32Array(NP);
+  for (let f = 0; f < nF; f++) {
+    let flux = 0;
+    for (let k = 0; k < K; k++) {
+      const i = f * K + k, h = Hm[i], pp = Pm[i];
+      hv[k] = S[i] * h * h / (h * h + pp * pp + 1e-12);
+      if (f > 0) { const d = Math.log1p(100 * Pm[i]) - Math.log1p(100 * Pm[i - K]); if (d > 0) flux += d; }
+    }
+    onset[f] = flux;
+    for (let j = 0; j < NP; j++) {
+      const c = ctr[j], a = Math.floor(c), w = c - a;
+      let m = a >= 0 && a + 1 < K ? hv[a] * (1 - w) + hv[a + 1] * w : 0;
+      for (let k = lo[j]; k <= hi[j]; k++) if (hv[k] > m) m = hv[k];
+      E[j] = Math.log1p(1000 * m);
+    }
+    for (let j = 0; j < NP; j++) {
+      let s = 0, n = 0;
+      for (let d = -6; d <= 6; d++) { const q = j + d; if (q >= 0 && q < NP) { s += E[q]; n++; } }
+      const v = Math.max(0, E[j] - s / n), p = j + P0, c = p % 12;
+      if (p >= 43) chroma[f * 12 + c] += v;
+      if (p <= 55) bass[f * 12 + c] += v;
+    }
+  }
+
+  // 4. Темп (автокорреляция) және соққылар (динамикалық бағдарлама)
+  let mean = 0; for (const v of onset) mean += v; mean /= nF;
+  let sd = 0; for (const v of onset) sd += (v - mean) ** 2; sd = Math.sqrt(sd / nF) + 1e-9;
+  const on = onset.map(v => (v - mean) / sd);
+  const fps = sr / H;
+  let bestLag = 0, bestScore = -Infinity;
+  for (let bpm = 70; bpm <= 180; bpm += 0.5) {
+    const lag = fps * 60 / bpm;
+    const l0 = Math.floor(lag), fr = lag - l0;
+    let ac = 0;
+    for (let t = l0 + 1; t < nF; t++) ac += on[t] * (on[t - l0] * (1 - fr) + on[t - l0 - 1] * fr);
+    ac /= nF;
+    const w = Math.exp(-0.5 * (Math.log2(bpm / 120) / 0.9) ** 2);
+    if (ac * w > bestScore) { bestScore = ac * w; bestLag = lag; }
+  }
+  const tempo = fps * 60 / bestLag;
+  const P = bestLag, sc = new Float32Array(nF), back = new Int32Array(nF).fill(-1);
+  for (let t = 0; t < nF; t++) {
+    let best = 0, bi = -1;
+    for (let p = Math.max(0, Math.round(t - 2 * P)); p <= t - Math.round(P / 2); p++) {
+      const v = sc[p] - 100 * Math.log((t - p) / P) ** 2;
+      if (bi < 0 || v > best) { best = v; bi = p; }
+    }
+    sc[t] = on[t] + (bi >= 0 ? Math.max(0, best) : 0);
+    back[t] = bi >= 0 && best > 0 ? bi : -1;
+  }
+  let t = nF - 1;
+  for (let i = Math.max(0, nF - Math.round(P)); i < nF; i++) if (sc[i] > sc[t]) t = i;
+  const beats = [];
+  while (t >= 0) { beats.push(t); t = back[t]; }
+  beats.reverse();
+  if (beats[0] > P) beats.unshift(0); else beats[0] = 0;
+  beats.push(nF);
+  progress(0.8, 'chords');
+
+  // 5. Тональдық (Krumhansl–Schmuckler)
+  const maj = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
+  const mnr = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+  const prof = new Array(12).fill(0);
+  for (let f = 0; f < nF; f++) for (let c = 0; c < 12; c++) prof[c] += chroma[f * 12 + c];
+  const corr = (a, b) => {
+    const ma = a.reduce((s, v) => s + v) / 12, mb = b.reduce((s, v) => s + v) / 12;
+    let n = 0, da = 0, db = 0;
+    for (let i = 0; i < 12; i++) { n += (a[i] - ma) * (b[i] - mb); da += (a[i] - ma) ** 2; db += (b[i] - mb) ** 2; }
+    return n / Math.sqrt(da * db);
+  };
+  const keys = [];
+  for (let i = 0; i < 12; i++) {
+    keys.push({ key: NOTES[i], r: corr(prof, maj.map((_, j) => maj[(j - i + 12) % 12])) });
+    keys.push({ key: NOTES[i] + 'm', r: corr(prof, mnr.map((_, j) => mnr[(j - i + 12) % 12])) });
+  }
+  keys.sort((a, b) => b.r - a.r);
+
+  // 6. Соққыға синхрондап, 24 аккорд үлгісімен салыстыру
+  const labels = [], T = [];
+  for (let i = 0; i < 12; i++) {
+    labels.push(NOTES[i]); T.push([i, (i + 4) % 12, (i + 7) % 12]);
+    labels.push(NOTES[i] + 'm'); T.push([i, (i + 3) % 12, (i + 7) % 12]);
+  }
+  const nb = beats.length - 1, Sc = [];
+  for (let b = 0; b < nb; b++) {
+    const a = beats[b], e = Math.max(a + 1, beats[b + 1]);
+    const c = new Array(12).fill(0), bs = new Array(12).fill(0);
+    for (let f = a; f < e && f < nF; f++) for (let j = 0; j < 12; j++) { c[j] += chroma[f * 12 + j]; bs[j] += bass[f * 12 + j]; }
+    const norm = Math.hypot(...c) + 1e-9, bmax = Math.max(...bs) + 1e-9;
+    Sc.push(T.map((tt, i) => (c[tt[0]] + c[tt[1]] + c[tt[2]]) / (norm * Math.sqrt(3)) + 0.15 * bs[tt[0]] / bmax));
+  }
+
+  // 7. Viterbi тегістеу: аккорд ауысқанда айыппұл
+  const pen = 0.35, dp = Sc.map(r => r.slice()), bp = Sc.map(() => new Int8Array(24));
+  for (let b = 1; b < nb; b++) {
+    let best = 0;
+    for (let k = 1; k < 24; k++) if (dp[b - 1][k] > dp[b - 1][best]) best = k;
+    for (let k = 0; k < 24; k++) {
+      const stay = dp[b - 1][k], sw = dp[b - 1][best] - pen;
+      if (stay >= sw) { dp[b][k] += stay; bp[b][k] = k; } else { dp[b][k] += sw; bp[b][k] = best; }
+    }
+  }
+  const path = new Array(nb);
+  let last = 0;
+  for (let k = 1; k < 24; k++) if (dp[nb - 1][k] > dp[nb - 1][last]) last = k;
+  path[nb - 1] = last;
+  for (let b = nb - 1; b > 0; b--) path[b - 1] = bp[b][path[b]];
+
+  const segs = [];
+  for (let b = 0; b < nb; b++) {
+    const ch = labels[path[b]], start = beats[b] * H / sr, end = beats[b + 1] * H / sr;
+    const s = segs[segs.length - 1];
+    if (s && s.chord === ch) { s.end = end; s.beats++; } else segs.push({ chord: ch, start, end, beats: 1 });
+  }
+  progress(1, 'done');
+  return { tempo, key: keys[0].key, keys: keys.slice(0, 4), segments: segs, duration: x.length / sr };
+}
+
+// 8. Барресіз формаға ауыстыру: капо іздеу
+const SHAPES = {
+  C: 'x32010', D: 'xx0232', E: '022100', G: '320003', A: 'x02220',
+  Am: 'x02210', Dm: 'xx0231', Em: '022000'
+};
+const SUBS = { Bm: ['Bm7', 'x20202'], F: ['Fmaj7', 'xx3210'], B: ['B7', 'x21202'] };
+
+function transpose(ch, n) {
+  const m = ch.endsWith('m'), root = m ? ch.slice(0, -1) : ch;
+  return NOTES[(NOTES.indexOf(root) - n + 120) % 12] + (m ? 'm' : '');
+}
+function shapeFor(ch) {
+  if (SHAPES[ch]) return { name: ch, frets: SHAPES[ch], kind: 'open' };
+  if (SUBS[ch]) return { name: SUBS[ch][0], frets: SUBS[ch][1], kind: 'sub' };
+  return { name: ch, frets: null, kind: 'barre' };
+}
+function planCapo(segs, capo) {
+  const dur = {};
+  for (const s of segs) dur[s.chord] = (dur[s.chord] || 0) + s.end - s.start;
+  const total = Object.values(dur).reduce((a, b) => a + b, 0) || 1;
+  const cost = k => Object.entries(dur).reduce((sum, [c, d]) => {
+    const kind = shapeFor(transpose(c, k)).kind;
+    return sum + d * (kind === 'open' ? 0 : kind === 'sub' ? 0.3 : 1);
+  }, 0) / total + 0.02 * k;
+  let best = 0;
+  if (capo == null) for (let k = 1; k <= 7; k++) if (cost(k) < cost(best) - 1e-9) best = k;
+  const k = capo == null ? best : capo;
+  const map = {};
+  for (const c of Object.keys(dur)) map[c] = shapeFor(transpose(c, k));
+  const barreShare = Object.entries(dur).reduce((s, [c, d]) => s + (map[c].kind === 'barre' ? d : 0), 0) / total;
+  return { capo: k, map, barreShare };
+}
+
+if (typeof module !== 'undefined') module.exports = { analyze, planCapo, transpose, NOTES };
+</script>
+<script>
+{
+const I18N = {
+  kk: {
+    title: 'Барресіз аккордтар',
+    lead: 'Әннің MP3 файлын таста. Тональдығын, аккордтарын тауып, капомен барресіз ойналатын формаларды ұсынамын. Файл ешқайда жіберілмейді: бәрі осы браузердің ішінде есептеледі.',
+    pick: 'Файл таңдау', dropHint: 'немесе файлды осында сүйреп әкел',
+    sample: 'Мысал ретінде «Құшақтап ал» (ARO) әнінен табылған аккордтар көрсетілген. Өз әніңді жоғарыдан жүкте.',
+    song: 'Ән', key: 'Тональдық', tempo: 'Темп', capo: 'Капо', short: 'Қысқа аккордтар',
+    min0: 'Бәрін көрсету', minN: n => `${n} соққыдан қысқасын жасыру`,
+    chordsH: 'Әндегі аккордтар', chordsP: 'Аккордты бас: гитарада қалай ұстау керегі және баламалары шығады.',
+    play: '▶ Ойнату', pause: '⏸ Тоқтату', time: 'Уақыт',
+    flowH: 'Әннің барысы', flowP: 'Әр блоктың ені оның ұзақтығына сай. Файл жүктелген болса, блокты басқанда ән сол жерден ойнайды.',
+    lyrH: 'Мәтін және аккордтар',
+    lyrP: 'Әннің мәтінін осында қой: бір жол — бір шумақ жолы. Содан кейін ән ойнап тұрғанда әр жол басталған сәтте «Жол басталды» батырмасын (немесе бос орын пернесін) бас. Аккордтар сөздердің үстіне өздері орналасады.',
+    lyrPh: 'Мәтінді осында қой...',
+    syncStart: 'Синхрондауды бастау', tap: 'Жол басталды', undo: 'Артқа', spread: 'Біркелкі бөлу', copy: 'Мәтінді көшіру',
+    sheetEmpty: 'Мәтін қойылғанда аккордтарымен бірге осында шығады.', close: 'Жабу',
+    t_open: 'ашық', t_sub: 'жеңіл балама', t_barre: 'баррé', t_chosen: 'өзің таңдадың',
+    capoAuto: k => `Авто (${k === 0 ? 'капосыз' : k + '-лад'})`, capoN: k => k === 0 ? 'Капосыз' : k + '-лад',
+    orig: c => 'түпнұсқа ' + c, sec: 'с',
+    aRec: 'ұсынылған', aMain: 'негізгі', aEasy: 'жеңіл', aBA: 'баррé, A формасы', aBE: 'баррé, E формасы',
+    how_chosen: 'Бұл форманы өзің таңдадың: ол бүкіл әнде осы аккордтың орнына тұр.',
+    how_open: 'Ашық аккорд: баррé керек емес.',
+    how_sub: (b, n) => `${b} орнына ${n} ойна: дыбысы жақын, баррé жоқ.`,
+    how_barre: 'Бұл формада баррé бар. Төменнен жеңілірек баламасын таңда немесе капоны ауыстыр.',
+    capoLine: (k, c) => `Капо ${k}-ладта. Әннің түпнұсқа аккорды — <b>${c}</b>.`,
+    origLine: c => `Түпнұсқа аккорд — <b>${c}</b>.`,
+    reset: 'Ұсынылған формаға қайтару',
+    legend: '× — бұл ішекті ойнама, ○ — ашық ішек, нүкте — басатын лад. Сол жақтағы сан — диаграмма басталатын лад.',
+    altH: 'Баламалары', altP: n => `Біреуін бас: ол бүкіл әнде ${n} аккордының орнына қойылады.`,
+    next: n => 'келесі: ' + n,
+    reading: 'Файл оқылуда…', start: 'Талдау басталды…',
+    p_spec: 'Спектр есептелуде', p_hpss: 'Гармония мен барабан бөлінуде', p_chords: 'Аккордтар ізделуде', p_done: 'Дайын',
+    err: e => 'Қате: ' + e,
+    done: (k, b, n) => `Дайын: ${k}, ${b} BPM, ${n} аккорд.`,
+    bad: 'Бұл файлды оқу мүмкін болмады. MP3, M4A немесе WAV файлын көр.',
+    syncLine: (i, n, l) => `${i}/${n} жол: «${l}» басталғанда бас.`,
+    needLyr: 'Алдымен мәтінді қой.',
+    needAudio: 'Синхрондау үшін әннің файлын жүкте. Файлсыз «Біркелкі бөлу» батырмасы жолдарды шамамен бөледі.',
+    synced: 'Дайын! Аккордтар сөздердің үстінде тұр.',
+    spreadMsg: 'Жолдар уақыт бойынша біркелкі бөлінді. Бұл шамамен ғана: дәл болу үшін синхрондауды қолдан.',
+    copied: 'Аккордтары бар мәтін көшірілді.', copyFail: 'Көшіру мүмкін болмады.',
+    small: 'кіші', light: 'Жарық', dark: 'Қараңғы', langL: 'Тіл', themeL: 'Тақырып'
+  },
+  en: {
+    title: 'Barre-free chords',
+    lead: 'Drop in a song’s MP3. I’ll find its key and chords and suggest shapes you can play without barre, using a capo. The file never leaves your device: everything is worked out right here in the browser.',
+    pick: 'Choose file', dropHint: 'or drag the file here',
+    sample: 'As an example, the chords found in “Құшақтап ал” (ARO) are shown. Upload your own song above.',
+    song: 'Song', key: 'Key', tempo: 'Tempo', capo: 'Capo', short: 'Short chords',
+    min0: 'Show all', minN: n => `Hide under ${n} beats`,
+    chordsH: 'Chords in the song', chordsP: 'Tap a chord to see how to hold it on the guitar, plus its alternatives.',
+    play: '▶ Play', pause: '⏸ Pause', time: 'Time',
+    flowH: 'Song flow', flowP: 'Each block is as wide as it is long. With a file loaded, tap a block to play from there.',
+    lyrH: 'Lyrics and chords',
+    lyrP: 'Paste the lyrics here, one sung line per line. Then, while the song plays, press “Line starts” (or the space bar) whenever a line begins. The chords will settle above the words on their own.',
+    lyrPh: 'Paste the lyrics here...',
+    syncStart: 'Start syncing', tap: 'Line starts', undo: 'Back', spread: 'Spread evenly', copy: 'Copy lyrics',
+    sheetEmpty: 'Once you paste lyrics, they show up here with the chords.', close: 'Close',
+    t_open: 'open', t_sub: 'easy swap', t_barre: 'barre', t_chosen: 'your pick',
+    capoAuto: k => `Auto (${k === 0 ? 'no capo' : 'fret ' + k})`, capoN: k => k === 0 ? 'No capo' : 'Fret ' + k,
+    orig: c => 'original ' + c, sec: 's',
+    aRec: 'suggested', aMain: 'standard', aEasy: 'easy', aBA: 'barre, A shape', aBE: 'barre, E shape',
+    how_chosen: 'You picked this shape: it replaces this chord across the whole song.',
+    how_open: 'Open chord: no barre needed.',
+    how_sub: (b, n) => `Play ${n} instead of ${b}: it sounds close and needs no barre.`,
+    how_barre: 'This shape needs a barre. Pick an easier alternative below or change the capo.',
+    capoLine: (k, c) => `Capo on fret ${k}. The song’s original chord is <b>${c}</b>.`,
+    origLine: c => `Original chord: <b>${c}</b>.`,
+    reset: 'Back to the suggested shape',
+    legend: '× — don’t play this string, ○ — open string, dot — fret to press. The number on the left is the fret the diagram starts at.',
+    altH: 'Alternatives', altP: n => `Tap one to use it instead of ${n} across the whole song.`,
+    next: n => 'next: ' + n,
+    reading: 'Reading the file…', start: 'Analysis started…',
+    p_spec: 'Computing the spectrum', p_hpss: 'Separating harmony from drums', p_chords: 'Finding chords', p_done: 'Done',
+    err: e => 'Error: ' + e,
+    done: (k, b, n) => `Done: ${k}, ${b} BPM, ${n} chords.`,
+    bad: 'Couldn’t read this file. Try an MP3, M4A or WAV file.',
+    syncLine: (i, n, l) => `Line ${i}/${n}: press when “${l}” begins.`,
+    needLyr: 'Paste the lyrics first.',
+    needAudio: 'Upload the song file to sync. Without a file, “Spread evenly” divides the lines roughly.',
+    synced: 'Done! The chords now sit above the words.',
+    spreadMsg: 'The lines were spread evenly over time. This is only rough: use syncing to be exact.',
+    copied: 'Lyrics with chords copied.', copyFail: 'Couldn’t copy.',
+    small: 'small', light: 'Light', dark: 'Dark', langL: 'Language', themeL: 'Theme'
+  }
+};
+let lang = 'kk';
+try { lang = localStorage.getItem('bc:lang') || (/^(kk|ru)/i.test(navigator.language) ? 'kk' : 'en'); } catch (e) {}
+const t = (k, ...a) => { const v = (I18N[lang] || I18N.kk)[k]; return typeof v === 'function' ? v(...a) : v; };
+const nm = n => String(n).replace('(кіші)', '(' + t('small') + ')');
+const SAMPLE = {"title":"Құшақтап ал — ARO","tempo":144,"key":"G","duration":195.3,"segments":[["G",0,10.26,19],["C",10.26,13.7,8],["D",13.7,17.23,8],["G",17.23,20.76,8],["Em",20.76,25.08,10],["G",25.08,27.63,6],["D",27.63,34.6,16],["G",34.6,38.03,8],["C",38.03,41.1,7],["Em",41.1,45,9],["D",45,48.53,8],["G",48.53,52.01,8],["C",52.01,55.45,8],["Em",55.45,58.93,8],["D",58.93,62,7],["G",62,72.82,25],["Em",72.82,76.3,8],["C",76.3,79.78,8],["D",79.78,83.27,8],["G",83.27,86.7,8],["C",86.7,90.23,8],["Em",90.23,93.67,8],["D",93.67,96.32,6],["G",96.32,100.64,10],["C",100.64,104.12,8],["Em",104.12,107.6,8],["D",107.6,111.08,8],["G",111.08,114.57,8],["C",114.57,118.05,8],["Em",118.05,121.53,8],["D",121.53,124.55,7],["G",124.55,128.45,9],["Bm",128.45,131.98,8],["E",131.98,135.42,8],["D",135.42,138.9,8],["G",138.9,142.38,8],["Bm",142.38,145.87,8],["Em",145.87,149.35,8],["D",149.35,152.83,8],["G",152.83,156.32,8],["C",156.32,159.75,8],["Em",159.75,163.28,8],["D",163.28,166.77,8],["G",166.77,170.67,9],["C",170.67,173.69,7],["Em",173.69,177.17,8],["D",177.17,180.28,7],["G",180.28,194.91,35]]};
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+
+// --- Аккорд формалары ---
+const OPEN = {C:'x32010',D:'xx0232',E:'022100',G:'320003',A:'x02220',Am:'x02210',Dm:'xx0231',Em:'022000'};
+const SUB = {Bm:['Bm7','x20202'],F:['Fmaj7','xx3210'],B:['B7','x21202']};
+const EXTRA = {
+  C:[['Cmaj7','x32000'],['Cadd9','x32030'],['C/G','332010']],
+  D:[['Dsus2','xx0230'],['Dsus4','xx0233'],['D/F#','200232']],
+  E:[['E7','020100'],['Esus4','022200']],
+  G:[['G','320033'],['G6','320000'],['G/B','x20003']],
+  A:[['Asus2','x02200'],['A7','x02020'],['Asus4','x02230']],
+  Am:[['Am7','x02010'],['Asus2','x02200'],['Am/G','302210']],
+  Dm:[['Dm7','xx0211'],['Dsus2','xx0230']],
+  Em:[['Em7','022030'],['Em7','020000'],['Esus4','022200']],
+  F:[['F (кіші)','xx3211'],['F/C','x33211']],
+  Bm:[['Bm (кіші)','xx4432']],
+  B:[['B7','x21202']],
+  'F#m':[['F#m7','xx4220'],['F#m (кіші)','xx4222']],
+  'C#m':[['C#m7','x42100']],
+  'F#':[['F#7 (кіші)','xx4320']],
+  Gm:[['Gm (кіші)','xx0333']]
+};
+const parse = s => [...s].map(c => c === 'x' ? -1 : +c);
+const tr = (ch, n) => { const m = ch.endsWith('m'); const r = m ? ch.slice(0,-1) : ch; return NOTES[(NOTES.indexOf(r) - n + 120) % 12] + (m ? 'm' : ''); };
+function shapeFor(ch){
+  if (OPEN[ch]) return {name:ch, frets:parse(OPEN[ch]), kind:'open'};
+  if (SUB[ch]) return {name:SUB[ch][0], frets:parse(SUB[ch][1]), kind:'sub'};
+  return {name:ch, frets:barreE(ch), kind:'barre'};
+}
+function barreE(ch){
+  const m = ch.endsWith('m'), r = NOTES.indexOf(m ? ch.slice(0,-1) : ch);
+  let f = (r - 4 + 12) % 12; if (f === 0) f = 12;
+  return m ? [f,f+2,f+2,f,f,f] : [f,f+2,f+2,f+1,f,f];
+}
+function barreA(ch){
+  const m = ch.endsWith('m'), r = NOTES.indexOf(m ? ch.slice(0,-1) : ch);
+  let f = (r - 9 + 12) % 12; if (f === 0) f = 12;
+  return m ? [-1,f,f+2,f+2,f+1,f] : [-1,f,f+2,f+2,f+2,f];
+}
+const kindTag = k => `<span class="tag t-${k}">${t('t_' + k)}</span>`;
+
+function diagram(fr){
+  const pos = fr.filter(f => f > 0), mx = Math.max(0, ...pos), mn = pos.length ? Math.min(...pos) : 0;
+  const base = mx > 4 ? mn : 1, W = 120, H = 150, x0 = 22, y0 = 28, dx = 15.2, dy = 22;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fr.map(f => f < 0 ? 'x' : f).join(' '))}">`;
+  s += base === 1 ? `<rect x="${x0}" y="${y0-4}" width="${dx*5}" height="5" rx="2" fill="currentColor"/>` : `<text x="${x0-6}" y="${y0+dy/2+5}" text-anchor="end" font-size="12" fill="currentColor">${base}</text>`;
+  for (let i = 0; i <= 5; i++) s += `<line x1="${x0}" y1="${y0+i*dy}" x2="${x0+dx*5}" y2="${y0+i*dy}" stroke="currentColor" stroke-opacity=".45"/>`;
+  for (let i = 0; i < 6; i++) s += `<line x1="${x0+i*dx}" y1="${y0}" x2="${x0+i*dx}" y2="${y0+5*dy}" stroke="currentColor" stroke-opacity=".7"/>`;
+  const ia = fr.indexOf(mn), ib = fr.lastIndexOf(mn);
+  const bar = mn > 0 && ib - ia >= 3 && fr.slice(ia, ib + 1).every(f => f >= mn) ? mn : 0;
+  if (bar) { const a = fr.indexOf(bar), b = fr.lastIndexOf(bar), y = y0 + (bar - base + .5) * dy; s += `<rect x="${x0+a*dx-6}" y="${y-6}" width="${(b-a)*dx+12}" height="12" rx="6" fill="var(--acc)"/>`; }
+  fr.forEach((f, i) => {
+    const x = x0 + i * dx;
+    if (f < 0) s += `<text x="${x}" y="${y0-9}" text-anchor="middle" font-size="12" fill="currentColor">×</text>`;
+    else if (f === 0) s += `<circle cx="${x}" cy="${y0-12}" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    else if (f !== bar) s += `<circle cx="${x}" cy="${y0+(f-base+.5)*dy}" r="6.5" fill="var(--acc)"/>`;
+  });
+  return s + '</svg>';
+}
+
+// --- Күй ---
+let song = null, capoSel = 'auto', minB = 3, ov = {}, plan = null, lines = [], times = [], syncIdx = -1, hasAudio = false;
+
+function planCapo(){
+  const dur = {};
+  for (const s of song.segments) dur[s.chord] = (dur[s.chord] || 0) + s.end - s.start;
+  const total = Object.values(dur).reduce((a, b) => a + b, 0) || 1;
+  const cost = k => Object.entries(dur).reduce((sum, [c, d]) => { const kd = shapeFor(tr(c, k)).kind; return sum + d * (kd === 'open' ? 0 : kd === 'sub' ? .3 : 1); }, 0) / total + .02 * k;
+  let k = 0;
+  if (capoSel === 'auto') { for (let i = 1; i <= 7; i++) if (cost(i) < cost(k) - 1e-9) k = i; } else k = +capoSel;
+  const map = {};
+  for (const c of Object.keys(dur)) { const o = ov[k + ':' + c]; map[c] = o ? {name:o.n, frets:o.f, kind:'chosen'} : shapeFor(tr(c, k)); }
+  return {capo:k, map, order:Object.keys(dur).sort((a, b) => dur[b] - dur[a]), dur};
+}
+const played = c => nm(plan.map[c].name);
+
+function filterSegs(){
+  let a = song.raw.map(s => ({...s}));
+  const glue = () => { const o = []; for (const s of a) { const l = o[o.length - 1]; if (l && l.chord === s.chord) { l.end = s.end; l.beats += s.beats; } else o.push(s); } a = o; };
+  glue();
+  while (minB > 0 && a.length > 1) {
+    let i = -1;
+    a.forEach((s, j) => { if (s.beats < minB && (i < 0 || s.beats < a[i].beats)) i = j; });
+    if (i < 0) break;
+    const s = a[i], pr = a[i - 1], nx = a[i + 1];
+    const to = !pr ? nx : !nx ? pr : (pr.chord === nx.chord || pr.beats <= nx.beats ? pr : nx);
+    if (to === pr) { pr.end = s.end; pr.beats += s.beats; } else { nx.start = s.start; nx.beats += s.beats; }
+    a.splice(i, 1); glue();
+  }
+  song.segments = a;
+}
+function renderAll(){
+  filterSegs();
+  plan = planCapo();
+  $('sTitle').textContent = song.title;
+  $('sKey').textContent = song.key;
+  $('sTempo').textContent = Math.round(song.tempo) + ' BPM';
+  $('capo').innerHTML = `<option value="auto">${esc(t('capoAuto', plan.capo))}</option>` + [0,1,2,3,4,5,6,7].map(k => `<option value="${k}">${esc(t('capoN', k))}</option>`).join('');
+  [...$('minb').options].forEach(o => o.textContent = o.value === '0' ? t('min0') : t('minN', o.value));
+  $('capo').value = capoSel; $('minb').value = String(minB);
+  $('chips').innerHTML = plan.order.map(c => { const sh = plan.map[c]; return `<button class="chip" type="button" data-c="${esc(c)}"><h3>${esc(nm(sh.name))}</h3><p>${plan.capo ? esc(t('orig', c)) + ' · ' : ''}${Math.round(plan.dur[c])} ${t('sec')}</p>${diagram(sh.frets)}${kindTag(sh.kind)}</button>`; }).join('');
+  const tot = song.duration;
+  $('timeline').innerHTML = song.segments.map((s, i) => `<button class="seg" type="button" data-i="${i}" style="flex:${Math.max(1, s.end - s.start).toFixed(1)} 1 ${Math.max(46, (s.end - s.start) * 14).toFixed(0)}px">${esc(played(s.chord))}<small>${fmt(s.start)}</small></button>`).join('');
+  renderSheet();
+}
+
+function chordAt(t){ return song.segments.findIndex(s => t >= s.start && t < s.end); }
+
+let openC = null;
+function openPanel(c){
+  openC = c;
+  const sh = plan.map[c], pc = played(c), base = tr(c, plan.capo), key = plan.capo + ':' + c;
+  const alts = [];
+  const add = (n, f, note) => { if (!alts.some(a => a.f.join() === f.join())) alts.push({n, f, note}); };
+  const def = shapeFor(base);
+  add(def.name, def.frets, t('aRec'));
+  if (OPEN[base]) add(base, parse(OPEN[base]), t('aMain'));
+  (EXTRA[base] || []).forEach(([n, f]) => add(n, parse(f), t('aEasy')));
+  if (SUB[base]) add(SUB[base][0], parse(SUB[base][1]), t('aEasy'));
+  add(base, barreA(base), t('aBA'));
+  add(base, barreE(base), t('aBE'));
+  const howto = sh.kind === 'sub' ? t('how_sub', esc(base), esc(nm(sh.name))) : t('how_' + sh.kind);
+  $('pTitle').textContent = pc;
+  $('pBody').innerHTML = `<div class="main">${diagram(sh.frets)}<div><p><b>${esc(pc)}</b> ${kindTag(sh.kind)}</p><p>${plan.capo ? t('capoLine', plan.capo, esc(c)) : t('origLine', esc(c))}</p><p>${howto}</p>${ov[key] ? `<p><button type="button" id="reset">${t('reset')}</button></p>` : ''}<p class="small">${t('legend')}</p></div></div><h3 style="font-size:20px;margin-top:18px">${t('altH')}</h3><p class="small" style="margin:4px 0 0">${t('altP', esc(pc))}</p><div class="alts">${alts.map((a, i) => `<button type="button" class="alt${a.f.join() === sh.frets.join() ? ' sel' : ''}" data-a="${i}">${diagram(a.f)}<b>${esc(nm(a.n))}</b><span class="small">${esc(a.note)}</span></button>`).join('')}</div>`;
+  $('pBody').querySelectorAll('.alt').forEach(b => b.addEventListener('click', () => {
+    const a = alts[+b.dataset.a];
+    if (a.f.join() === def.frets.join()) delete ov[key]; else ov[key] = {n:a.n, f:a.f};
+    save(); lastSeg = -1; renderAll(); if (hasAudio) tick(); openPanel(c);
+  }));
+  const r = $('reset'); if (r) r.addEventListener('click', () => { delete ov[key]; save(); lastSeg = -1; renderAll(); if (hasAudio) tick(); openPanel(c); });
+  $('panel').classList.add('open'); $('shade').style.display = 'block';
+}
+function closePanel(){ $('panel').classList.remove('open'); $('shade').style.display = 'none'; }
+
+// --- Мәтін ---
+function placeLine(text, t0, t1){
+  const words = text.trim().split(/\s+/).filter(Boolean), slots = words.map(() => []);
+  if (!words.length) return {words, slots};
+  const i0 = chordAt(t0 + .05);
+  if (i0 >= 0) slots[0].push(song.segments[i0].chord);
+  song.segments.forEach(s => {
+    if (s.start > t0 + .3 && s.start < t1 - .2) {
+      let w = Math.min(words.length - 1, Math.round((s.start - t0) / (t1 - t0) * words.length));
+      while (w < words.length - 1 && slots[w].length) w++;
+      slots[w].push(s.chord);
+    }
+  });
+  return {words, slots};
+}
+function lineSpans(){
+  return lines.map((l, i) => { const t0 = times[i]; if (t0 == null) return null; const t1 = times[i + 1] ?? (i + 1 < lines.length ? null : song.duration); return t1 == null ? null : [t0, t1]; });
+}
+function renderSheet(){
+  lines = $('lyrics').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!lines.length) { $('sheet').innerHTML = `<p class="empty">${t('sheetEmpty')}</p>`; return; }
+  const sp = lineSpans();
+  $('sheet').innerHTML = lines.map((l, i) => {
+    if (!sp[i]) return `<div class="ln${i === syncIdx ? ' cur' : ''}" data-l="${i}">${l.split(/\s+/).map(w => `<span class="w"><b></b>${esc(w)}</span>`).join('')}</div>`;
+    const {words, slots} = placeLine(l, sp[i][0], sp[i][1]);
+    return `<div class="ln" data-l="${i}" data-t0="${sp[i][0]}" data-t1="${sp[i][1]}">${words.map((w, j) => `<span class="w"><b>${slots[j].map(c => `<span data-c="${esc(c)}">${esc(played(c))}</span>`).join(' ')}</b>${esc(w)}</span>`).join('')}<span class="tm">${fmt(sp[i][0])}</span></div>`;
+  }).join('');
+}
+function sheetText(){
+  const sp = lineSpans();
+  return lines.map((l, i) => {
+    if (!sp[i]) return l;
+    const {words, slots} = placeLine(l, sp[i][0], sp[i][1]);
+    let top = '', bot = '';
+    words.forEach((w, j) => { const c = slots[j].map(played).join(' '); if (top.length > bot.length) bot = bot.padEnd(top.length + 1); top = top.padEnd(bot.length) + c; bot += w + ' '; });
+    return top.trimEnd() + '\n' + bot.trimEnd();
+  }).join('\n\n');
+}
+function save(){ try { localStorage.setItem('bc:' + song.title, JSON.stringify({lyrics:$('lyrics').value, times, ov, minB})); } catch (e) {} }
+function load(){ try { const d = JSON.parse(localStorage.getItem('bc:' + song.title) || 'null'); if (d) { $('lyrics').value = d.lyrics || ''; times = d.times || []; ov = d.ov || {}; if (d.minB != null) minB = d.minB; } } catch (e) {} }
+
+// --- Плеер ---
+const audio = $('audio');
+let lastSeg = -1;
+function tick(){
+  const t = audio.currentTime, i = chordAt(t);
+  $('time').textContent = fmt(t) + ' / ' + fmt(song.duration);
+  if (!seeking) $('seek').value = Math.round(t / song.duration * 1000);
+  const sg = song.segments[i];
+  if (sg) {
+    const L = sg.end - sg.start, fr = Math.min(1, (t - sg.start) / L), bl = L / sg.beats, rem = Math.ceil((sg.end - t) / bl - 1e-6);
+    $('left').firstElementChild.style.width = (fr * 100).toFixed(1) + '%';
+    [...$('dots').children].forEach((d, j) => d.classList.toggle('lit', rem <= 4 - j));
+    $('now').classList.toggle('soon', rem <= 1 && !audio.paused && !!song.segments[i + 1]);
+    const el = document.querySelector('.seg.on'); if (el) el.style.setProperty('--p', (fr * 100).toFixed(1) + '%');
+  }
+  if (i !== lastSeg) {
+    document.querySelectorAll('.seg.on').forEach(e => e.classList.remove('on'));
+    const el = document.querySelector(`.seg[data-i="${i}"]`); if (el) el.classList.add('on');
+    $('now').textContent = i >= 0 ? played(song.segments[i].chord) : '—';
+    const n = song.segments[i + 1]; $('next').textContent = n ? t('next', played(n.chord)) : '';
+    lastSeg = i;
+  }
+  document.querySelectorAll('.ln[data-t0]').forEach(e => e.classList.toggle('on', t >= +e.dataset.t0 && t < +e.dataset.t1));
+  if (!audio.paused) requestAnimationFrame(tick);
+}
+let seeking = false;
+
+// --- Талдау ---
+const worker = (() => {
+  const src = $('coreSrc').textContent + `
+self.onmessage = e => {
+  let {x, sr} = e.data;
+  const R = 11025, f = sr / R, n = Math.floor(x.length / f), y = new Float32Array(n), w = Math.max(1, Math.round(f));
+  for (let i = 0; i < n; i++) { const c = Math.floor(i * f); let s = 0; for (let j = 0; j < w; j++) s += x[c + j] || 0; y[i] = s / w; }
+  try { self.postMessage({done: analyze(y, R, (p, m) => self.postMessage({p, m}))}); } catch (err) { self.postMessage({err: String(err)}); }
+};`;
+  return () => new Worker(URL.createObjectURL(new Blob([src], {type:'text/javascript'})));
+})();
+function status(p, m){ $('bar').style.display = 'block'; $('bar').firstElementChild.style.width = Math.round(p * 100) + '%'; $('msg').textContent = m; }
+
+async function handle(file){
+  if (!file) return;
+  status(.02, t('reading'));
+  try {
+    const buf = await file.arrayBuffer();
+    const Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx();
+    const ab = await ctx.decodeAudioData(buf.slice(0));
+    const x = new Float32Array(ab.length);
+    for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < d.length; i++) x[i] += d[i] / ab.numberOfChannels; }
+    ctx.close && ctx.close();
+    status(.05, t('start'));
+    const w = worker();
+    w.onmessage = e => {
+      const d = e.data;
+      if (d.m) status(.05 + d.p * .95, t('p_' + d.m) + '…');
+      if (d.err) { $('msg').textContent = t('err', d.err); w.terminate(); }
+      if (d.done) {
+        w.terminate();
+        song = {title:file.name.replace(/\.[^.]+$/, ''), tempo:d.done.tempo, key:d.done.key, duration:d.done.duration, raw:d.done.segments};
+        $('sample').style.display = 'none';
+        audio.src = URL.createObjectURL(file); hasAudio = true; $('player').style.display = 'block';
+        times = []; ov = {}; minB = 3; $('lyrics').value = ''; load(); capoSel = 'auto'; lastSeg = -1;
+        renderAll(); tick();
+        status(1, t('done', song.key, Math.round(song.tempo), new Set(song.segments.map(s => s.chord)).size));
+        $('chips').scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    };
+    w.postMessage({x, sr:ab.sampleRate}, [x.buffer]);
+  } catch (err) { $('msg').textContent = t('bad'); }
+}
+
+// --- Оқиғалар ---
+$('file').addEventListener('change', e => handle(e.target.files[0]));
+const drop = $('drop');
+['dragenter','dragover'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(n => drop.addEventListener(n, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
+$('capo').addEventListener('change', e => { capoSel = e.target.value; lastSeg = -1; renderAll(); if (hasAudio) tick(); });
+$('minb').addEventListener('change', e => { minB = +e.target.value; save(); lastSeg = -1; renderAll(); if (hasAudio) tick(); });
+$('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) openPanel(b.dataset.c); });
+$('timeline').addEventListener('click', e => {
+  const b = e.target.closest('.seg'); if (!b) return;
+  const s = song.segments[+b.dataset.i];
+  if (hasAudio) { audio.currentTime = s.start + .01; tick(); } else openPanel(s.chord);
+});
+$('sheet').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (c) openPanel(c.dataset.c); });
+$('pClose').addEventListener('click', closePanel); $('shade').addEventListener('click', closePanel);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePanel();
+  if (e.code === 'Space' && syncIdx >= 0 && document.activeElement !== $('lyrics')) { e.preventDefault(); tapLine(); }
+});
+$('play').addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
+audio.addEventListener('play', () => { $('play').textContent = t('pause'); tick(); });
+audio.addEventListener('pause', () => { $('play').textContent = t('play'); $('now').classList.remove('soon'); });
+audio.addEventListener('seeked', tick);
+$('seek').addEventListener('input', e => { seeking = true; audio.currentTime = e.target.value / 1000 * song.duration; });
+$('seek').addEventListener('change', () => { seeking = false; tick(); });
+
+let rt;
+$('lyrics').addEventListener('input', () => { clearTimeout(rt); rt = setTimeout(() => { renderSheet(); save(); }, 250); });
+function syncMsg(){ $('syncMsg').textContent = syncIdx >= 0 && syncIdx < lines.length ? t('syncLine', syncIdx + 1, lines.length, lines[syncIdx].slice(0, 40)) : ''; }
+$('syncStart').addEventListener('click', () => {
+  renderSheet();
+  if (!lines.length) { $('syncMsg').textContent = t('needLyr'); return; }
+  if (!hasAudio) { $('syncMsg').textContent = t('needAudio'); return; }
+  times = []; syncIdx = 0; audio.currentTime = 0; audio.play().catch(() => {});
+  $('tap').disabled = false; $('undo').disabled = false; $('tap').classList.add('go'); $('tap').focus();
+  renderSheet(); syncMsg();
+});
+function tapLine(){
+  if (syncIdx < 0) return;
+  times[syncIdx] = +audio.currentTime.toFixed(2); syncIdx++;
+  if (syncIdx >= lines.length) { syncIdx = -1; $('tap').disabled = true; $('undo').disabled = true; $('tap').classList.remove('go'); $('syncMsg').textContent = t('synced'); }
+  else syncMsg();
+  renderSheet(); save(); tick();
+}
+$('tap').addEventListener('click', tapLine);
+$('undo').addEventListener('click', () => { if (syncIdx > 0) { syncIdx--; times.length = syncIdx; audio.currentTime = Math.max(0, (times[syncIdx - 1] ?? 0)); renderSheet(); syncMsg(); save(); } });
+$('spread').addEventListener('click', () => {
+  renderSheet(); if (!lines.length) { $('syncMsg').textContent = t('needLyr'); return; }
+  const a = song.segments[0].end, b = song.duration * .97;
+  times = lines.map((_, i) => +(a + (b - a) * i / lines.length).toFixed(2)); syncIdx = -1;
+  $('syncMsg').textContent = t('spreadMsg');
+  renderSheet(); save();
+});
+$('copy').addEventListener('click', async () => {
+  renderSheet(); if (!lines.length) return;
+  try { await navigator.clipboard.writeText(sheetText()); $('syncMsg').textContent = t('copied'); } catch (e) { $('syncMsg').textContent = t('copyFail'); }
+});
+
+// --- Бастау: мысал ---
+song = {title:SAMPLE.title, tempo:SAMPLE.tempo, key:SAMPLE.key, duration:SAMPLE.duration, raw:SAMPLE.segments.map(([chord, start, end, beats]) => ({chord, start, end, beats}))};
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-tp]').forEach(e => e.placeholder = t(e.dataset.tp));
+  document.querySelectorAll('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('play').textContent = audio.paused ? t('play') : t('pause');
+  lastSeg = -1; renderAll(); syncMsg(); if (hasAudio) tick();
+  if ($('panel').classList.contains('open') && openC) openPanel(openC);
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; try { localStorage.setItem('bc:lang', lang); } catch (e) {} applyLang(); }));
+function setTheme(v){
+  if (v) document.documentElement.dataset.theme = v;
+  const cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === cur));
+}
+document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('bc:theme', b.dataset.themeSet); } catch (e) {} setTheme(b.dataset.themeSet); }));
+let savedTheme = null; try { savedTheme = localStorage.getItem('bc:theme'); } catch (e) {}
+setTheme(savedTheme);
+load(); applyLang();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
