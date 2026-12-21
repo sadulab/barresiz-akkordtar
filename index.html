@@ -738,12 +738,17 @@ function load(){ try { const d = JSON.parse(localStorage.getItem('bc:' + song.ti
 const audio = $('audio');
 let lastSeg = -1;
 function tick(){
-  const t = audio.currentTime, i = chordAt(t);
-  $('time').textContent = fmt(t) + ' / ' + fmt(song.duration);
-  if (!seeking) $('seek').value = Math.round(t / song.duration * 1000);
+  try { tickBody(); } catch (err) { console.error(err); }
+}
+let raf = 0;
+function loop(){ tick(); raf = audio.paused ? 0 : requestAnimationFrame(loop); }
+function tickBody(){
+  const tm = audio.currentTime, i = chordAt(tm);
+  $('time').textContent = fmt(tm) + ' / ' + fmt(song.duration);
+  if (!seeking) $('seek').value = Math.round(tm / song.duration * 1000);
   const sg = song.segments[i];
   if (sg) {
-    const L = sg.end - sg.start, fr = Math.min(1, (t - sg.start) / L), bl = L / sg.beats, rem = Math.ceil((sg.end - t) / bl - 1e-6);
+    const L = sg.end - sg.start, fr = Math.min(1, (tm - sg.start) / L), bl = L / sg.beats, rem = Math.ceil((sg.end - tm) / bl - 1e-6);
     $('left').firstElementChild.style.width = (fr * 100).toFixed(1) + '%';
     [...$('dots').children].forEach((d, j) => d.classList.toggle('lit', rem <= 4 - j));
     $('now').classList.toggle('soon', rem <= 1 && !audio.paused && !!song.segments[i + 1]);
@@ -756,8 +761,7 @@ function tick(){
     const n = song.segments[i + 1]; $('next').textContent = n ? t('next', played(n.chord)) : '';
     lastSeg = i;
   }
-  document.querySelectorAll('.ln[data-t0]').forEach(e => e.classList.toggle('on', t >= +e.dataset.t0 && t < +e.dataset.t1));
-  if (!audio.paused) requestAnimationFrame(tick);
+  document.querySelectorAll('.ln[data-t0]').forEach(e => e.classList.toggle('on', tm >= +e.dataset.t0 && tm < +e.dataset.t1));
 }
 let seeking = false;
 
@@ -826,7 +830,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space' && syncIdx >= 0 && document.activeElement !== $('lyrics')) { e.preventDefault(); tapLine(); }
 });
 $('play').addEventListener('click', () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); });
-audio.addEventListener('play', () => { $('play').textContent = t('pause'); tick(); });
+audio.addEventListener('play', () => { $('play').textContent = t('pause'); if (!raf) loop(); });
 audio.addEventListener('pause', () => { $('play').textContent = t('play'); $('now').classList.remove('soon'); });
 audio.addEventListener('seeked', tick);
 $('seek').addEventListener('input', e => { seeking = true; audio.currentTime = e.target.value / 1000 * song.duration; });
